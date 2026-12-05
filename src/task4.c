@@ -6,7 +6,7 @@ static void print_array(const char *name, const int *arr)
 {
     int i;
 
-    printf("%s：", name);
+    printf("%s: ", name);
     for (i = 0; i < 10; i++)
     {
         printf("%3d", arr[i]);
@@ -16,77 +16,69 @@ static void print_array(const char *name, const int *arr)
 
 void demo_task4(void)
 {
-    int arrA[10];                    /* 数组A / массив A */
-    int arrB[10];                    /* 数组B / массив B */
-    unsigned long addrA, addrB;      /* 两数组首地址 / адреса массивов */
-    unsigned long diff;              /* 地址差（字节）/ разница адресов (байты) */
-    unsigned long off;               /* 元素偏移 / смещение в элементах */
+    int arrA[10];
+    int arrB[10];
+    unsigned long addrA, addrB;
+    unsigned long diff;
+    unsigned long off;
     int i;
 
-    /* 初始化两个各含10个随机数的数组 */
     for (i = 0; i < 10; i++)
     {
         arrA[i] = rand() % 100;
         arrB[i] = rand() % 100;
     }
 
-    printf("--- 任务4：数组越界修改 + 指针运算复现 ---\n");
+    printf("--- Задача 4: Выход за границы массива + воспроизведение через арифметику указателей ---\n");
 
-    /* 取地址：数组名即首元素地址 */
     addrA = (unsigned long)arrA;
     addrB = (unsigned long)arrB;
-    printf("arrA 首地址 = 0x%lX\n", addrA);
-    printf("arrB 首地址 = 0x%lX\n", addrB);
+    printf("Базовый адрес arrA = 0x%lX\n", addrA);
+    printf("Базовый адрес arrB = 0x%lX\n", addrB);
 
     if (addrB > addrA)
     {
         diff = addrB - addrA;
-        off = diff / sizeof(int);   /* arrB 相对 arrA 的元素偏移 */
+        off = diff / sizeof(int);
 
-        printf("arrB 位于 arrA 之后，偏移 %lu 个元素（%lu 字节）\n", off, diff);
-        print_array("修改前 arrB", arrB);
+        printf("arrB расположен после arrA, смещение %lu элементов (%lu байт)\n", off, diff);
+        print_array("До изменения arrB", arrB);
 
-        /* ---- 方式一：下标越界修改相邻数组的元素 ---- */
-        printf("\n[下标越界] arrA[%lu] = 777;   // 下标 %lu 已超出 arrA 的范围[0..9]\n", off, off);
-        arrA[off] = 777;              /* 实际改写了 arrB[0] */
-        print_array("修改后 arrB", arrB);
+        printf("\n[Выход за границы по индексу] arrA[%lu] = 777;   // индекс %lu вне диапазона arrA [0..9]\n", off, off);
+        arrA[off] = 777;
+        print_array("После изменения arrB", arrB);
 
-        /* ---- 方式二：指针运算复现同一现象 ---- */
-        printf("\n[指针运算] *(arrA + %lu) = 888;   // p[k] 与 *(p+k) 等价\n", off);
-        *(arrA + off) = 888;          /* 等价于 arrA[off] = 888，再次改写 arrB[0] */
-        print_array("再次修改后 arrB", arrB);
+        printf("\n[Арифметика указателей] *(arrA + %lu) = 888;   // p[k] эквивалентно *(p+k)\n", off);
+        *(arrA + off) = 888;
+        print_array("После второго изменения arrB", arrB);
 
-        /* ---- 附加演示：固定越界下标 arrA[15] ---- */
-        printf("\n[固定下标] arrA[15] = 555;  （效果取决于编译器栈布局）\n");
+        printf("\n[Фиксированный индекс] arrA[15] = 555;  (эффект зависит от раскладки стека компилятора)\n");
         arrA[15] = 555;
-        print_array("arrA[15]越界后 arrB", arrB);
-        print_array("arrA[15]越界后 arrA", arrA);
+        print_array("После выхода arrA[15] за границы arrB", arrB);
+        print_array("После выхода arrA[15] за границы arrA", arrA);
     }
     else
     {
         diff = addrA - addrB;
-        off = diff / sizeof(int);   /* arrA 相对 arrB 的元素偏移 */
+        off = diff / sizeof(int);
 
-        printf("arrA 位于 arrB 之后，偏移 %lu 个元素（%lu 字节）\n", off, diff);
-        print_array("修改前 arrA", arrA);
+        printf("arrA расположен после arrB, смещение %lu элементов (%lu байт)\n", off, diff);
+        print_array("До изменения arrA", arrA);
 
-        /* ---- 方式一：下标越界修改相邻数组的元素 ---- */
-        printf("\n[下标越界] arrB[%lu] = 777;   // 下标 %lu 已超出 arrB 的范围[0..9]\n", off, off);
-        arrB[off] = 777;              /* 实际改写了 arrA[0] */
-        print_array("修改后 arrA", arrA);
+        printf("\n[Выход за границы по индексу] arrB[%lu] = 777;   // индекс %lu вне диапазона arrB [0..9]\n", off, off);
+        arrB[off] = 777;
+        print_array("После изменения arrA", arrA);
 
-        /* ---- 方式二：指针运算复现同一现象 ---- */
-        printf("\n[指针运算] *(arrB + %lu) = 888;   // p[k] 与 *(p+k) 等价\n", off);
+        printf("\n[Арифметика указателей] *(arrB + %lu) = 888;   // p[k] эквивалентно *(p+k)\n", off);
         *(arrB + off) = 888;
-        print_array("再次修改后 arrA", arrA);
+        print_array("После второго изменения arrA", arrA);
 
-        /* ---- 附加演示：固定越界下标 arrB[15] ---- */
-        printf("\n[固定下标] arrB[15] = 555;  （效果取决于编译器栈布局）\n");
+        printf("\n[Фиксированный индекс] arrB[15] = 555;  (эффект зависит от раскладки стека компилятора)\n");
         arrB[15] = 555;
-        print_array("arrB[15]越界后 arrA", arrA);
-        print_array("arrB[15]越界后 arrB", arrB);
+        print_array("После выхода arrB[15] за границы arrA", arrA);
+        print_array("После выхода arrB[15] за границы arrB", arrB);
     }
 
-    printf("\n结论：越界访问没有语法错误提示，却悄悄修改了相邻数组的数据。\n");
-    printf("      指针运算 *(p + k) 与下标 p[k] 效果完全相同。\n\n");
+    printf("\nВывод: выход за границы массива не даёт синтаксической ошибки, но молча изменяет данные соседнего массива.\n");
+    printf("        Арифметика указателей *(p + k) даёт ровно тот же эффект, что и индексация p[k].\n\n");
 }
